@@ -1,4 +1,4 @@
-import { Device, SearchResponse } from '../types/Device';
+import type { SearchResponse } from '../types/Device';
 
 const API_BASE_URL = '/api';
 

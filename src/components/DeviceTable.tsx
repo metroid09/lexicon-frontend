@@ -1,4 +1,4 @@
-import { Device } from '../types/Device';
+import type { Device } from '../types/Device';
 
 interface DeviceTableProps {
   devices: Device[];

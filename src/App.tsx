@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Device } from './types/Device';
+import type { Device } from './types/Device';
 import { searchDevices } from './services/api';
 import SearchInput from './components/SearchInput';
 import DeviceTable from './components/DeviceTable';
