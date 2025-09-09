@@ -1,6 +1,6 @@
 import type { SearchResponse } from '../types/Device';
 
-const API_BASE_URL = '/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
 
 export const searchDevices = async (searchTerm: string): Promise<SearchResponse> => {
   if (!searchTerm.trim()) {
