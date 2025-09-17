@@ -1,12 +1,54 @@
-import type { Device } from '../types/Device';
+import type { Device, PaginationState } from '../types/Device';
+import { useState } from 'react';
 
 interface DeviceTableProps {
   devices: Device[];
   isLoading: boolean;
   error: string | null;
+  pagination: PaginationState;
 }
 
-const DeviceTable = ({ devices, isLoading, error }: DeviceTableProps) => {
+interface ExpandableDescriptionProps {
+  description: string | null;
+  maxLength?: number;
+}
+
+const ExpandableDescription = ({ description, maxLength = 100 }: ExpandableDescriptionProps) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  
+  // Handle null or undefined descriptions
+  if (!description) {
+    return <span className="text-sm text-gray-400 italic">No description available</span>;
+  }
+  
+  const shouldTruncate = description.length > maxLength;
+  const displayText = isExpanded || !shouldTruncate 
+    ? description 
+    : `${description.substring(0, maxLength)}...`;
+
+  const handleToggle = () => {
+    setIsExpanded(!isExpanded);
+  };
+
+  if (!shouldTruncate) {
+    return <span className="text-sm text-gray-500">{description}</span>;
+  }
+
+  return (
+    <div className="text-sm text-gray-500">
+      <span>{displayText}</span>
+      <button
+        onClick={handleToggle}
+        className="ml-1 text-blue-600 hover:text-blue-800 underline focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded"
+        aria-label={isExpanded ? 'Show less' : 'Show more'}
+      >
+        {isExpanded ? 'Show less' : 'Show more'}
+      </button>
+    </div>
+  );
+};
+
+const DeviceTable = ({ devices, isLoading, error, pagination }: DeviceTableProps) => {
   if (error) {
     return (
       <div className="w-full max-w-6xl mx-auto">
@@ -43,7 +85,7 @@ const DeviceTable = ({ devices, isLoading, error }: DeviceTableProps) => {
       <div className="bg-white shadow-lg rounded-lg overflow-hidden">
         <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-800">
-            Search Results ({devices.length} devices found)
+            Search Results ({pagination.totalResults} devices found)
           </h2>
         </div>
         <div className="overflow-x-auto">
@@ -52,6 +94,9 @@ const DeviceTable = ({ devices, isLoading, error }: DeviceTableProps) => {
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Name
+                </th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Manufacturer
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Description
@@ -67,8 +112,11 @@ const DeviceTable = ({ devices, isLoading, error }: DeviceTableProps) => {
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                     {device.name}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">
-                    {device.description}
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {device.manufacturer}
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-500 max-w-md lg:max-w-lg xl:max-w-xl">
+                    <ExpandableDescription description={device.description} />
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     {device.rank.toFixed(4)}
